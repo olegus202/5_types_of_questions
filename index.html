@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренировка вопросов</title>
+<style>
+:root{
+  --bg:#08060f;
+  --panel:#120a22;
+  --panel2:#1a1030;
+  --border:#3a1d6e;
+  --text:#e8e2f7;
+  --muted:#9a8fc0;
+  --accent:#a855f7;
+  --accent-dark:#7c3aed;
+  --neon:#c084fc;
+  --danger:#f472b6;
+  --ok:#4ade80;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Roboto,Arial,sans-serif;
+  background:radial-gradient(ellipse at 20% 0%,#1b0b38 0%,var(--bg) 55%);
+  color:var(--text);
+  min-height:100vh;display:flex;justify-content:center;
+  padding:18px 12px;
+}
+#app{width:100%;max-width:540px}
+.screen{display:none;animation:fade .25s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#scr-menu.active{
+  display:flex;align-items:center;justify-content:center;
+  min-height:calc(100vh - 36px);
+}
+#scr-menu .card{width:100%}
+.card{
+  background:linear-gradient(160deg,var(--panel) 0%,var(--panel2) 100%);
+  border:1px solid var(--border);
+  border-radius:16px;padding:22px 20px;
+  box-shadow:0 0 24px rgba(168,85,247,.18),inset 0 0 40px rgba(124,58,237,.06);
+  margin-bottom:14px;
+}
+h1{
+  font-size:27px;text-align:center;margin-bottom:8px;
+  color:var(--neon);
+  text-shadow:0 0 12px rgba(192,132,252,.6),0 0 30px rgba(168,85,247,.35);
+  text-transform:uppercase;letter-spacing:2px;
+}
+h2{
+  font-size:19px;text-align:center;margin-bottom:14px;color:var(--neon);
+  text-shadow:0 0 10px rgba(192,132,252,.5);text-transform:uppercase;letter-spacing:1.5px;
+}
+.sub{text-align:center;color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:18px}
+.btn{
+  display:block;width:100%;padding:14px;border-radius:12px;
+  font-size:16px;font-weight:700;cursor:pointer;transition:.15s;
+  text-transform:uppercase;letter-spacing:2px;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent-dark),var(--accent));
+  color:#fff;border:1px solid var(--neon);
+  box-shadow:0 0 16px rgba(168,85,247,.55);
+}
+.btn-primary:hover{box-shadow:0 0 26px rgba(168,85,247,.85)}
+.btn-secondary{
+  background:transparent;color:var(--neon);border:1px solid var(--border);
+}
+.btn-secondary:hover{border-color:var(--accent);box-shadow:0 0 12px rgba(168,85,247,.35)}
+.btn+.btn{margin-top:10px}
+.label{
+  font-size:12px;font-weight:700;color:var(--neon);margin:16px 0 8px;
+  text-transform:uppercase;letter-spacing:1.5px;
+}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{
+  padding:9px 14px;border-radius:20px;border:1px solid var(--border);
+  background:rgba(124,58,237,.08);color:var(--text);
+  font-size:14px;cursor:pointer;transition:.15s;user-select:none;
+}
+.pill:hover{border-color:var(--accent);box-shadow:0 0 8px rgba(168,85,247,.4)}
+.pill.sel{
+  background:linear-gradient(135deg,var(--accent-dark),var(--accent));
+  border-color:var(--neon);color:#fff;
+  box-shadow:0 0 14px rgba(168,85,247,.6);
+}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px;color:var(--muted)}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--neon)}
+#timer.warn{color:var(--danger);text-shadow:0 0 8px rgba(244,114,182,.7)}
+.progress{height:5px;border-radius:3px;background:#241640;margin-bottom:16px;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,var(--accent-dark),var(--neon));border-radius:3px;transition:width .3s;box-shadow:0 0 10px rgba(168,85,247,.7)}
+.sentence{
+  font-size:23px;font-weight:700;text-align:center;margin:4px 0 6px;
+  color:#fff;text-shadow:0 0 14px rgba(192,132,252,.55);
+}
+.meta{text-align:center;color:var(--muted);font-size:14px;margin-bottom:14px}
+.qrow{display:flex;align-items:center;gap:10px;margin:10px 0}
+.qnum{font-weight:700;min-width:42px;text-align:right;flex-shrink:0;color:var(--neon)}
+.qrow input{
+  flex:1;min-width:0;padding:10px 12px;
+  background:#0d0719;color:var(--text);
+  border:1px solid var(--border);border-radius:9px;font-size:16px;outline:none;transition:.15s;
+}
+.qrow input:focus{border-color:var(--accent);box-shadow:0 0 10px rgba(168,85,247,.4)}
+.qrow.ok input{border-color:var(--ok);box-shadow:0 0 10px rgba(74,222,128,.35)}
+.qrow.bad input{border-color:var(--danger);box-shadow:0 0 10px rgba(244,114,182,.35)}
+.qrow input:disabled{opacity:.85}
+.ans{font-size:13px;color:var(--danger);margin:-5px 0 10px 52px}
+.footerlinks{margin-top:18px;text-align:center;font-size:14px}
+.footerlinks a{
+  color:var(--neon);text-decoration:none;display:inline-block;margin:4px 10px;
+  border-bottom:1px dashed var(--border);padding-bottom:1px;transition:.15s;
+}
+.footerlinks a:hover{text-shadow:0 0 8px rgba(192,132,252,.8);border-bottom-color:var(--accent)}
+.score{
+  font-size:44px;font-weight:800;text-align:center;color:var(--neon);
+  text-shadow:0 0 18px rgba(192,132,252,.7);
+}
+.score-sub{text-align:center;color:var(--muted);margin:6px 0 16px}
+.mist{border-top:1px solid var(--border);padding-top:12px;margin-bottom:16px}
+.mist-item{font-size:14px;margin-bottom:12px;line-height:1.5}
+.mist-item b{display:block;font-size:15px;margin-bottom:2px;color:#fff}
+.mist-item .w{color:var(--danger)}
+.mist-item .r{color:var(--ok)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ГЛАВНОЕ МЕНЮ -->
+  <section id="scr-menu" class="screen active">
+    <div class="card">
+      <h1>Тренировка вопросов</h1>
+      <p class="sub">Постройте к утвердительному предложению пять типов вопросов:<br>
+      общий &middot; специальный &middot; к подлежащему &middot; альтернативный &middot; разделительный</p>
+      <button class="btn btn-primary" onclick="showScreen('settings')">Начать!</button>
+      <div class="footerlinks">
+        <a href="https://olegus202.github.io/translate_words_training/" target="_blank" rel="noopener">Тренировка слов &#8599;</a>
+        <a href="https://olegus202.github.io/irregular_verbs_training/" target="_blank" rel="noopener">Тренировка неправильных глаголов &#8599;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- НАСТРОЙКА -->
+  <section id="scr-settings" class="screen">
+    <div class="card">
+      <h2>Настройка тренировки</h2>
+      <div class="label">Время предложения</div>
+      <div class="pills" id="pills-tense"></div>
+      <div class="label">Количество вопросов</div>
+      <div class="pills" id="pills-count"></div>
+      <div class="label">Время на тренировку</div>
+      <div class="pills" id="pills-time"></div>
+      <button class="btn btn-primary" style="margin-top:22px" onclick="startGame()">ПУСК</button>
+      <button class="btn btn-secondary" onclick="showScreen('menu')">Назад</button>
+    </div>
+  </section>
+
+  <!-- ВОПРОС -->
+  <section id="scr-question" class="screen">
+    <div class="card">
+      <div class="topbar"><span id="q-counter"></span><span id="timer"></span></div>
+      <div class="progress"><div id="prog"></div></div>
+      <div class="sentence" id="q-sentence"></div>
+      <div class="meta" id="q-meta"></div>
+      <div id="q-fields"></div>
+      <button class="btn btn-primary" id="q-btn" onclick="qAction()">Проверить</button>
+    </div>
+  </section>
+
+  <!-- РЕЗУЛЬТАТ -->
+  <section id="scr-result" class="screen">
+    <div class="card">
+      <h2>Результат</h2>
+      <div class="score" id="r-score"></div>
+      <div class="score-sub" id="r-sub"></div>
+      <div class="mist" id="r-mist"></div>
+      <button class="btn btn-primary" onclick="startGame()">Начать заново</button>
+      <button class="btn btn-secondary" onclick="showScreen('menu')">В меню</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+
+// ===================== ДАННЫЕ =====================
+
+const SUBJECTS = ["I","You","He","She","We","They"];
+const TENSES = ["Вразнобой","Present Simple","Present Progressive","Past Simple","Past Continuous"];
+const TENSE_KEYS = TENSES.slice(1);
+const COUNTS = [5,10,15,20,30];
+const TIMES = [[0,"Без таймера"],[3,"3 минуты"],[5,"5 минут"],[10,"10 минут"],[15,"15 минут"]];
+
+const CONTR = {
+  dont:"do not", doesnt:"does not", didnt:"did not",
+  isnt:"is not", arent:"are not", amnot:"am not",
+  wasnt:"was not", werent:"were not", cant:"can not",
+  couldnt:"could not", wont:"will not", havent:"have not",
+  hasnt:"has not", shouldnt:"should not"
+};
+
+// comp — дополнение в утверждении, alt — второй вариант для альтернативного вопроса («что/где»),
+// manner — пара наречий для альтернативы «как», qw — вопросительное слово к дополнению
+const VERBS = [
+  {inf:"go",    past:"went",   pres3:"goes",    ing:"going",     ru:"идти, ехать",       comp:"to the cinema",   alt:"to the park",    qw:"Where", manner:null},
+  {inf:"eat",   past:"ate",    pres3:"eats",    ing:"eating",    ru:"есть, кушать",      comp:"an apple",        alt:"an orange",      qw:"What",  manner:null},
+  {inf:"drink", past:"drank",  pres3:"drinks",  ing:"drinking",  ru:"пить",              comp:"tea",             alt:"coffee",         qw:"What",  manner:null},
+  {inf:"read",  past:"read",   pres3:"reads",   ing:"reading",   ru:"читать",            comp:"a book",          alt:"a magazine",     qw:"What",  manner:["quickly","slowly"]},
+  {inf:"write", past:"wrote",  pres3:"writes",  ing:"writing",   ru:"писать",            comp:"a letter",        alt:"an email",       qw:"What",  manner:null},
+  {inf:"buy",   past:"bought", pres3:"buys",    ing:"buying",    ru:"покупать",          comp:"bread",           alt:"milk",           qw:"What",  manner:null},
+  {inf:"swim",  past:"swam",   pres3:"swims",   ing:"swimming",  ru:"плавать",           comp:"in the pool",     alt:"in the sea",     qw:"Where", manner:["quickly","slowly"]},
+  {inf:"run",   past:"ran",    pres3:"runs",    ing:"running",   ru:"бегать",            comp:"in the park",     alt:"in the forest",  qw:"Where", manner:["quickly","slowly"]},
+  {inf:"sing",  past:"sang",   pres3:"sings",   ing:"singing",   ru:"петь",              comp:"a song",          alt:"a lullaby",      qw:"What",  manner:["loudly","quietly"]},
+  {inf:"speak", past:"spoke",  pres3:"speaks",  ing:"speaking",  ru:"говорить",          comp:"English",         alt:"French",         qw:"What",  manner:["loudly","quietly"]},
+  {inf:"see",   past:"saw",    pres3:"sees",    ing:"seeing",    ru:"видеть",            comp:"a bird",          alt:"a cat",          qw:"What",  manner:null},
+  {inf:"take",  past:"took",   pres3:"takes",   ing:"taking",    ru:"брать",             comp:"the book",        alt:"the pen",        qw:"What",  manner:null},
+  {inf:"come",  past:"came",   pres3:"comes",   ing:"coming",    ru:"приходить",         comp:"home",            alt:"to school",      qw:"Where", manner:null},
+  {inf:"drive", past:"drove",  pres3:"drives",  ing:"driving",   ru:"водить машину",     comp:"a car",           alt:"a bus",          qw:"What",  manner:["quickly","slowly"]},
+  {inf:"fly",   past:"flew",   pres3:"flies",   ing:"flying",    ru:"летать",            comp:"to Moscow",       alt:"to London",      qw:"Where", manner:null},
+  {inf:"begin", past:"began",  pres3:"begins",  ing:"beginning", ru:"начинать",          comp:"the lesson",      alt:"the meeting",    qw:"What",  manner:null},
+  {inf:"meet",  past:"met",    pres3:"meets",   ing:"meeting",   ru:"встречать",         comp:"friends",         alt:"relatives",      qw:"What",  manner:null},
+  {inf:"know",  past:"knew",   pres3:"knows",   ing:"knowing",   ru:"знать",             comp:"the answer",      alt:"the question",   qw:"What",  manner:null},
+  {inf:"find",  past:"found",  pres3:"finds",   ing:"finding",   ru:"находить",          comp:"the key",         alt:"the phone",      qw:"What",  manner:null},
+  {inf:"ride",  past:"rode",   pres3:"rides",   ing:"riding",    ru:"ездить верхом",     comp:"a bike",          alt:"a horse",        qw:"What",  manner:["quickly","slowly"]},
+  {inf:"sit",   past:"sat",    pres3:"sits",    ing:"sitting",   ru:"сидеть",            comp:"on the sofa",     alt:"on the chair",   qw:"Where", manner:null},
+  {inf:"stand", past:"stood",  pres3:"stands",  ing:"standing",  ru:"стоять",            comp:"near the window", alt:"near the door",  qw:"Where", manner:null},
+  {inf:"sleep", past:"slept",  pres3:"sleeps",  ing:"sleeping",  ru:"спать",             comp:"well",            alt:null,             qw:"How",   manner:["well","badly"]},
+  {inf:"tell",  past:"told",   pres3:"tells",   ing:"telling",   ru:"рассказывать",      comp:"stories",         alt:"jokes",          qw:"What",  manner:null},
+  {inf:"leave", past:"left",   pres3:"leaves",  ing:"leaving",   ru:"уходить, покидать", comp:"home",            alt:"the office",     qw:"Where", manner:null},
+  {inf:"spend", past:"spent",  pres3:"spends",  ing:"spending",  ru:"тратить",           comp:"money",           alt:"time",           qw:"What",  manner:null},
+  {inf:"catch", past:"caught", pres3:"catches", ing:"catching",  ru:"ловить",            comp:"fish",            alt:"mice",           qw:"What",  manner:null},
+  {inf:"bring", past:"brought",pres3:"brings",  ing:"bringing",  ru:"приносить",         comp:"flowers",         alt:"chocolates",     qw:"What",  manner:null},
+  {inf:"build", past:"built",  pres3:"builds",  ing:"building",  ru:"строить",           comp:"a house",         alt:"a bridge",       qw:"What",  manner:null},
+  {inf:"choose",past:"chose",  pres3:"chooses", ing:"choosing",  ru:"выбирать",          comp:"a gift",          alt:"a card",         qw:"What",  manner:null},
+  {inf:"break", past:"broke",  pres3:"breaks",  ing:"breaking",  ru:"ломать",            comp:"the window",      alt:"the cup",        qw:"What",  manner:null},
+  {inf:"win",   past:"won",    pres3:"wins",    ing:"winning",   ru:"выигрывать",        comp:"the game",        alt:"the prize",      qw:"What",  manner:null},
+  {inf:"hear",  past:"heard",  pres3:"hears",   ing:"hearing",   ru:"слышать",           comp:"a noise",         alt:"a voice",        qw:"What",  manner:null},
+  {inf:"cut",   past:"cut",    pres3:"cuts",    ing:"cutting",   ru:"резать",            comp:"bread",           alt:"cheese",         qw:"What",  manner:null},
+  {inf:"keep",  past:"kept",   pres3:"keeps",   ing:"keeping",   ru:"хранить, держать",  comp:"a diary",         alt:"a secret",       qw:"What",  manner:null},
+  {inf:"give",  past:"gave",   pres3:"gives",   ing:"giving",    ru:"давать",            comp:"a present",       alt:"money",          qw:"What",  manner:null}
+];
+
+const FIELDS = [["1","1."],["2","2."],["3","3."],["4","4."],["51","5.1."],["52","5.2."]];
+const FIELD_NAMES = {"1":"1","2":"2","3":"3","4":"4","51":"5.1","52":"5.2"};
+
+// ===================== СОСТОЯНИЕ =====================
+
+let settings = {tense:"Вразнобой", count:10, time:10};
+let game = null; // {tasks, cur, score, total, checked}
+let timerId = null, endAt = null;
+
+// ===================== УТИЛИТЫ =====================
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+// местоимение в середине предложения: со строчной, кроме "I"
+function subLow(S){ return S === "I" ? "I" : S.toLowerCase(); }
+
+function norm(str){
+  let t = (str || "").toLowerCase().replace(/[’'`´]/g,"");
+  t = t.replace(/[.,!?;:"«»()]/g," ").replace(/\s+/g," ").trim();
+  return t.split(" ").map(w => CONTR[w] || w).join(" ");
+}
+
+function isAnswerCorrect(user, expected){
+  const a = norm(user), e = norm(expected);
+  if(!a) return false;
+  if(e.includes(" or ")){
+    // в альтернативном вопросе то, что после "or", не учитывается
+    const ep = e.split(" or ")[0];
+    if(a.includes(" or ")) return a.split(" or ")[0] === ep;
+    return a === e;
+  }
+  return a === e;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+                  .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ===================== ГЕНЕРАЦИЯ ВОПРОСОВ =====================
+
+// comp — оборот, который используется во всех вопросах,
+// altPart — второй вариант после "or" (для "what"/"how"), qw — вопросительное слово
+function makeTask(v, S, tense, comp, altPart, qw){
+  const isHe = (S === "He" || S === "She");
+  const sLow = subLow(S);                 // подлежащее внутри предложения
+  const be = S === "I" ? "am" : (isHe ? "is" : "are");
+  const doAux = isHe ? "Does" : "Do";
+  const doNeg = isHe ? "doesn't" : "don't";
+  const doPos = isHe ? "does" : "do";
+  // формы was/were для Past Continuous
+  const wasAux = (S === "I" || isHe) ? "was" : "were";
+  const wasNeg = (S === "I" || isHe) ? "wasn't" : "weren't";
+
+  // утвердительное предложение (выводится игроку) — начинается с заглавной
+  let stmt;
+  if(tense === "Present Progressive") stmt = S + " " + be + " " + v.ing + " " + comp;
+  else if(tense === "Past Simple")    stmt = S + " " + v.past + " " + comp;
+  else if(tense === "Past Continuous") stmt = S + " " + wasAux + " " + v.ing + " " + comp;
+  else                                stmt = S + " " + (isHe ? v.pres3 : v.inf) + " " + comp;
+
+  // 1. Общий вопрос
+  let a1;
+  if(tense === "Past Simple")            a1 = "Did " + sLow + " " + v.inf + " " + comp + "?";
+  else if(tense === "Present Simple")    a1 = doAux + " " + sLow + " " + v.inf + " " + comp + "?";
+  else if(tense === "Past Continuous")   a1 = wasAux + " " + sLow + " " + v.ing + " " + comp + "?";
+  else                                   a1 = be + " " + sLow + " " + v.ing + " " + comp + "?";
+
+  // 2. Специальный вопрос — вопросительное слово заменяет дополнение
+  let aux2, verb2;
+  if(tense === "Past Simple"){        aux2 = "did";              verb2 = v.inf; }
+  else if(tense === "Present Simple"){aux2 = doAux.toLowerCase();verb2 = v.inf; }
+  else if(tense === "Past Continuous"){aux2 = wasAux;           verb2 = v.ing; }
+  else {                              aux2 = be;                 verb2 = v.ing; }
+  const a2 = qw + " " + aux2 + " " + sLow + " " + verb2 + "?";
+
+  // 3. Вопрос к подлежащему (глагол в 3-м лице ед. числа, без вспомогательного)
+  let a3;
+  if(tense === "Past Simple")         a3 = "Who " + v.past + " " + comp + "?";
+  else if(tense === "Present Simple") a3 = "Who " + v.pres3 + " " + comp + "?";
+  else                                a3 = "Who was " + v.ing + " " + comp + "?";
+
+  // 4. Альтернативный вопрос — варианты: кто / что(где) / как
+  const verb4 = (tense === "Present Progressive" || tense === "Past Continuous") ? v.ing : v.inf;
+  let a4;
+  if(altPart === null){
+    // альтернатива по подлежащему (кто сделал)
+    const group = isHe ? ["He","She"] : SUBJECTS.filter(x => x !== "He" && x !== "She");
+    const S2 = subLow(pick(group.filter(x => x !== S)));
+    a4 = aux2 + " " + sLow + " or " + S2 + " " + verb4 + " " + comp + "?";
+  } else {
+    // альтернатива по дополнению (что/где) или по образу действия (как)
+    a4 = aux2 + " " + sLow + " " + verb4 + " " + comp + " or " + altPart + "?";
+  }
+
+  // 5.1. Утверждение + отрицательный хвостик
+  let negTag;
+  if(tense === "Past Simple")         negTag = "didn't " + sLow;
+  else if(tense === "Present Simple") negTag = doNeg + " " + sLow;
+  else if(tense === "Past Continuous")negTag = wasNeg + " " + sLow;
+  else                                negTag = (isHe ? "isn't " : "aren't ") + sLow;
+  const a51 = stmt + ", " + negTag + "?";
+
+  // 5.2. Отрицание + положительный хвостик
+  let a52;
+  if(tense === "Past Simple")            a52 = S + " didn't " + v.inf + " " + comp + ", did " + sLow + "?";
+  else if(tense === "Present Simple")    a52 = S + " " + doNeg + " " + v.inf + " " + comp + ", " + doPos + " " + sLow + "?";
+  else if(tense === "Past Continuous")   a52 = S + " " + wasNeg + " " + v.ing + " " + comp + ", " + wasAux + " " + sLow + "?";
+  else {
+    const beNeg = S === "I" ? "am not" : (isHe ? "isn't" : "aren't");
+    const bePos = S === "I" ? "am"     : (isHe ? "is"    : "are");
+    a52 = S + " " + beNeg + " " + v.ing + " " + comp + ", " + bePos + " " + sLow + "?";
+  }
+
+  return {verb:v, tense:tense, sentence:stmt + ".", answers:{"1":a1,"2":a2,"3":a3,"4":a4,"51":a51,"52":a52}};
+}
+
+function buildTasks(){
+  const n = settings.count;
+  const vs = shuffle(VERBS.slice());
+  const tasks = [];
+  for(let i = 0; i < n; i++){
+    const v = vs[i % vs.length];
+    const S = pick(SUBJECTS);
+    const tense = settings.tense === "Вразнобой" ? pick(TENSE_KEYS) : settings.tense;
+
+    // какой будет альтернативный вопрос: кто / что(где) / как
+    const types = ["who"];
+    if(v.alt) types.push("what");
+    if(v.manner) types.push("how");
+    const vt = pick(types);
+
+    let comp = v.comp, altPart = null, qw = v.qw;
+    if(vt === "what"){ altPart = v.alt; }              // ... a car or a bus?
+    if(vt === "how"){ comp = v.manner[0]; altPart = v.manner[1]; qw = "How"; } // ... well or badly?
+
+    tasks.push(makeTask(v, S, tense, comp, altPart, qw));
+  }
+  return tasks;
+}
+
+// ===================== ЭКРАНЫ =====================
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("scr-" + id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function setSetting(key, val){ settings[key] = val; renderSettings(); }
+
+function renderSettings(){
+  document.getElementById("pills-tense").innerHTML = TENSES.map(t =>
+    `<span class="pill ${settings.tense === t ? "sel" : ""}" onclick="setSetting('tense','${t}')">${t}</span>`).join("");
+  document.getElementById("pills-count").innerHTML = COUNTS.map(c =>
+    `<span class="pill ${settings.count === c ? "sel" : ""}" onclick="setSetting('count',${c})">${c}</span>`).join("");
+  document.getElementById("pills-time").innerHTML = TIMES.map(([v,l]) =>
+    `<span class="pill ${settings.time === v ? "sel" : ""}" onclick="setSetting('time',${v})">${l}</span>`).join("");
+}
+
+// ===================== ИГРА =====================
+
+function startGame(){
+  game = {tasks: buildTasks(), cur:0, score:0, total: settings.count * 6, checked:false};
+  showScreen("question");
+  renderQuestion();
+  startTimer();
+}
+
+function renderQuestion(){
+  const t = game.tasks[game.cur];
+  game.checked = false;
+  document.getElementById("q-counter").textContent = "Вопрос " + (game.cur + 1) + " из " + game.tasks.length;
+  document.getElementById("prog").style.width = (game.cur / game.tasks.length * 100) + "%";
+  document.getElementById("q-sentence").textContent = t.sentence;
+  document.getElementById("q-meta").textContent = t.tense;
+  document.getElementById("q-fields").innerHTML = FIELDS.map(([k,l]) =>
+    `<div class="qrow" id="row-${k}"><span class="qnum">${l}</span>` +
+    `<input id="in-${k}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div>` +
+    `<div class="ans" id="ans-${k}" style="display:none"></div>`).join("");
+  FIELDS.forEach(([k]) => {
+    document.getElementById("in-" + k).addEventListener("keydown", e => {
+      if(e.key === "Enter"){ e.preventDefault(); qAction(); }
+    });
+  });
+  document.getElementById("q-btn").textContent = "Проверить";
+  document.getElementById("in-1").focus();
+}
+
+function checkCurrent(){
+  const t = game.tasks[game.cur];
+  t.user = {}; t.ok = {};
+  let correct = 0;
+  FIELDS.forEach(([k]) => {
+    const inp = document.getElementById("in-" + k);
+    const row = document.getElementById("row-" + k);
+    const ans = document.getElementById("ans-" + k);
+    const ok = isAnswerCorrect(inp.value, t.answers[k]);
+    t.user[k] = inp.value; t.ok[k] = ok;
+    inp.disabled = true;
+    row.classList.add(ok ? "ok" : "bad");
+    if(!ok){ ans.style.display = "block"; ans.textContent = "Правильно: " + t.answers[k]; }
+    else correct++;
+  });
+  game.score += correct;
+  game.checked = true;
+  document.getElementById("q-btn").textContent =
+    (game.cur + 1 < game.tasks.length) ? "Дальше" : "Результаты";
+}
+
+function qAction(){
+  if(!game.checked) checkCurrent();
+  else nextQuestion();
+}
+
+function nextQuestion(){
+  game.cur++;
+  if(game.cur >= game.tasks.length) finishGame();
+  else renderQuestion();
+}
+
+// ===================== ТАЙМЕР =====================
+
+function startTimer(){
+  stopTimer();
+  const el = document.getElementById("timer");
+  if(!settings.time){ el.textContent = ""; el.classList.remove("warn"); return; }
+  endAt = Date.now() + settings.time * 60000;
+  timerId = setInterval(tickTimer, 250);
+  tickTimer();
+}
+function fmtTime(sec){
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + ":" + String(s).padStart(2,"0");
+}
+function tickTimer(){
+  const el = document.getElementById("timer");
+  const left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+  el.textContent = fmtTime(left);
+  el.classList.toggle("warn", left <= 30);
+  if(left <= 0){ stopTimer(); finishGame(); }
+}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
+
+// ===================== РЕЗУЛЬТАТ =====================
+
+function finishGame(){
+  stopTimer();
+  if(game && !game.checked) checkCurrent();
+  const pct = game.total ? Math.round(game.score / game.total * 100) : 0;
+  document.getElementById("r-score").textContent = game.score + " / " + game.total;
+  document.getElementById("r-sub").textContent = pct + " — " +
+    (pct >= 90 ? "отличная работа!"
+   : pct >= 70 ? "хороший результат!"
+   : pct >= 50 ? "неплохо, но есть над чем поработать"
+   : "стоит повторить правила построения вопросов");
+  let html = "";
+  game.tasks.forEach(t => {
+    if(!t.ok) return; // вопрос не успели пройти
+    const wrong = FIELDS.filter(([k]) => !t.ok[k]);
+    if(!wrong.length) return;
+    html += `<div class="mist-item"><b>${escapeHtml(t.sentence)}</b>` +
+      wrong.map(([k]) =>
+        `<div><span class="w">${FIELD_NAMES[k]}. ваш ответ: «${t.user[k] ? escapeHtml(t.user[k]) : "пусто"}»</span> → ` +
+        `<span class="r">${escapeHtml(t.answers[k])}</span></div>`).join("") +
+      `</div>`;
+  });
+  document.getElementById("r-mist").innerHTML =
+    html || `<div class="mist-item"><span class="r">Все ответы верные — так держать!</span></div>`;
+  showScreen("result");
+}
+
+// ===================== СТАРТ =====================
+
+renderSettings();
+</script>
+</body>
+</html>
